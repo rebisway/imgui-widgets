@@ -1,0 +1,9 @@
+# Script played by: imgui_widgets_example --script example/demo.txt
+wait 3
+click 380 58
+type Hello
+click 239 105
+click 58 222
+wait 2
+shot demo.png
+quit
