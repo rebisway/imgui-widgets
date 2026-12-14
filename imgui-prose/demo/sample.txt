@@ -1,0 +1,9 @@
+# A prose editor for Dear ImGui
+
+Words wrap at the edge of the column, and the text keeps its paragraphs. The host marks ranges of the text: a squiggle under teh misspelled words, a colour behind a passage, a line in the margin.
+
+Two editors can scroll together. Edit this paragrah on the right: the left one shows the source, the right one shows the text you write, and the paragraph in front of you stays face to face with its counterpart, even when the two texts differ in length.
+
+Typography matters too: « quotes », non-breaking spaces before ; : ! ?, ellipsis…
+
+Drag a word with the mouse to move it, double-click to select it, and you will recieve the usual shortcuts: undo, redo, copy and paste.

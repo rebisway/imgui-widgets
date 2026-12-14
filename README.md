@@ -10,7 +10,15 @@ Français : [README.fr.md](README.fr.md) · API: [docs/api.md](docs/api.md)
 
 - Windows, Linux, macOS (plain C++17 over ImGui, no platform code).
 - Immediate mode: each widget takes an id, returns true when the user changed the value, keeps no state.
-- Companion of [imgui-app](../imgui-app), usable with any ImGui setup.
+- Companion of [imgui-app](https://github.com/rebisway/imgui-app), usable with any ImGui setup.
+
+| Forms (`imgui_widgets`) | Markdown (`imgui_md`) |
+| --- | --- |
+| ![Forms](docs/images/forms.png) | ![imgui-md](docs/images/imgui-md.png) |
+
+![imgui-prose: two editors scrolled together, misspelled words underlined, the edited paragraph highlighted](docs/images/imgui-prose.png)
+
+*imgui-prose: two editors scrolled together, misspelled words underlined, the paragraph edited on the right highlighted in both.*
 
 ## Build
 
@@ -20,8 +28,8 @@ target_link_libraries(app PRIVATE imgui_widgets imgui_md imgui_prose)
 ```
 
 The example and the demos use [imgui-app](https://github.com/rebisway/imgui-app), taken from `../imgui-app` (`IMGUI_WIDGETS_APP_DIR`):
-`cmake -S . -B build -DIMGUI_WIDGETS_EXAMPLE=ON`, then `imgui_widgets_example --script example/demo.txt`, `imgui_md_demo file.md` or
-`imgui_prose_demo file.md`. The demos use the DejaVu fonts of `fonts/`.
+`cmake -S . -B build -DIMGUI_WIDGETS_EXAMPLE=ON`, then `imgui_widgets_example --script example/demo.txt`, `imgui_md_demo imgui-md/demo/sample.md` or
+`imgui_prose_demo imgui-prose/demo/sample.txt`. The demos use the DejaVu fonts of `fonts/`.
 
 ## Use
 

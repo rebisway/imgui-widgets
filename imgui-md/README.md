@@ -44,5 +44,8 @@ Fonts: load a range covering your text (Latin-1 + U+2000..U+206F for `’ … �
 
 ## Demo
 
+![The demo on demo/sample.md](../docs/images/imgui-md.png)
+
+
 From the imgui-widgets folder: `cmake -S . -B build -DIMGUI_WIDGETS_EXAMPLE=ON && cmake --build build`, then
 `imgui_md_demo file.md [--line N] [--shot out.png --frames 8]`.

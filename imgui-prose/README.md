@@ -37,5 +37,8 @@ Fonts: load a range covering your text (Latin-1, U+2000..U+206F, and the symbols
 
 ## Demo and tests
 
+![The demo on demo/sample.txt](../docs/images/imgui-prose.png)
+
+
 From the imgui-widgets folder: `cmake -S . -B build -DIMGUI_WIDGETS_EXAMPLE=ON && cmake --build build`, then `imgui_prose_demo file.md`.
 `--script file` drives the demo like a user (click, drag, type, key, wheel, shot, dump, log, set); see the header of `demo/main.cpp`.

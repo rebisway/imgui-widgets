@@ -10,7 +10,15 @@ English: [README.md](README.md) · API : [docs/api.fr.md](docs/api.fr.md)
 
 - Windows, Linux, macOS (C++17 pur au-dessus d'ImGui, aucun code de plateforme).
 - Mode immédiat : chaque widget reçoit un id, retourne vrai quand l'utilisateur a modifié la valeur, ne garde aucun état.
-- Compagnon de [imgui-app](../imgui-app), utilisable avec n'importe quelle installation d'ImGui.
+- Compagnon de [imgui-app](https://github.com/rebisway/imgui-app), utilisable avec n'importe quelle installation d'ImGui.
+
+| Formulaires (`imgui_widgets`) | Markdown (`imgui_md`) |
+| --- | --- |
+| ![Formulaires](docs/images/forms.png) | ![imgui-md](docs/images/imgui-md.png) |
+
+![imgui-prose : deux éditeurs qui défilent ensemble, fautes soulignées, paragraphe modifié surligné](docs/images/imgui-prose.png)
+
+*imgui-prose : deux éditeurs qui défilent ensemble, les fautes soulignées, le paragraphe modifié à droite surligné des deux côtés.*
 
 ## Compilation
 
@@ -20,8 +28,8 @@ target_link_libraries(app PRIVATE imgui_widgets imgui_md imgui_prose)
 ```
 
 L'exemple et les démos utilisent [imgui-app](https://github.com/rebisway/imgui-app), pris dans `../imgui-app` (`IMGUI_WIDGETS_APP_DIR`) :
-`cmake -S . -B build -DIMGUI_WIDGETS_EXAMPLE=ON`, puis `imgui_widgets_example --script example/demo.txt`, `imgui_md_demo fichier.md` ou
-`imgui_prose_demo fichier.md`. Les démos utilisent les polices DejaVu de `fonts/`.
+`cmake -S . -B build -DIMGUI_WIDGETS_EXAMPLE=ON`, puis `imgui_widgets_example --script example/demo.txt`, `imgui_md_demo imgui-md/demo/sample.md` ou
+`imgui_prose_demo imgui-prose/demo/sample.txt`. Les démos utilisent les polices DejaVu de `fonts/`.
 
 ## Utilisation
 
