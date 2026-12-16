@@ -939,6 +939,50 @@ static void ImGuiMd_Shear(ImDrawList* draw_list, int vtx_begin, float baseline_y
         draw_list->VtxBuffer[n].pos.x += (baseline_y - draw_list->VtxBuffer[n].pos.y) * amount;
 }
 
+// Line breaking rules of East Asian text (kinsoku): some signs never start a line (closing brackets, stops, small kana, the prolonged sound mark),
+// others never end it (opening brackets). Only signs of the CJK blocks are listed: the Latin ones are left to the word wrap.
+static bool ImGuiMd_NoLineStart(unsigned int c)
+{
+    static const unsigned int list[] = { 0x2019, 0x201D, 0x2025, 0x2026, 0x3001, 0x3002, 0x3005, 0x3009, 0x300B, 0x300D, 0x300F, 0x3011, 0x3015, 0x3017, 0x3019, 0x301C, 0x301F, 0x3041, 0x3043, 0x3045, 0x3047, 0x3049,
+        0x3063, 0x3083, 0x3085, 0x3087, 0x308E, 0x309D, 0x309E, 0x30A1, 0x30A3, 0x30A5, 0x30A7, 0x30A9, 0x30C3, 0x30E3, 0x30E5, 0x30E7, 0x30EE, 0x30F5, 0x30F6, 0x30FB, 0x30FC, 0x30FD, 0x30FE,
+        0xFF01, 0xFF05, 0xFF09, 0xFF0C, 0xFF0E, 0xFF1A, 0xFF1B, 0xFF1F, 0xFF3D, 0xFF5D, 0xFF61, 0xFF63, 0xFF64, 0xFF65 };
+    for (unsigned int u : list)
+        if (u == c)
+            return true;
+    return false;
+}
+
+static bool ImGuiMd_NoLineEnd(unsigned int c)
+{
+    static const unsigned int list[] = { 0x2018, 0x201C, 0x3008, 0x300A, 0x300C, 0x300E, 0x3010, 0x3014, 0x3016, 0x3018, 0x301D, 0xFF08, 0xFF3B, 0xFF5B, 0xFF62 };
+    for (unsigned int u : list)
+        if (u == c)
+            return true;
+    return false;
+}
+
+// Chinese characters, kana and full-width signs: a line can break between two of them. Korean separates its words with spaces.
+static bool ImGuiMd_IsEastAsian(unsigned int c)
+{
+    return (c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFF00 && c <= 0xFFEF) || (c >= 0x20000 && c <= 0x3FFFF);
+}
+
+// End of what has to stay on one row: up to a space, or to a place where East Asian text can break
+static const char* ImGuiMd_TokenEnd(const char* p, const char* end)
+{
+    unsigned int prev = 0;
+    while (p < end && *p != ' ' && *p != '\n')
+    {
+        unsigned int c = (unsigned char)*p;
+        const int len = (c < 0x80) ? 1 : ImMax(ImTextCharFromUtf8(&c, p, end), 1);
+        if (prev != 0 && (ImGuiMd_IsEastAsian(prev) || ImGuiMd_IsEastAsian(c)) && !ImGuiMd_NoLineEnd(prev) && !ImGuiMd_NoLineStart(c))
+            break;
+        prev = c;
+        p += len;
+    }
+    return p;
+}
+
 static int ImGuiMd_Utf8Len(const char* s, const char* end)
 {
     unsigned int c;
@@ -1170,15 +1214,14 @@ static float ImGuiMd_Flow(ImGuiMdFlow& f, int run_start, int run_count)
                 continue;
             }
 
-            // A token is a word followed by its spaces. Only ASCII spaces are break opportunities, so no-break spaces glue words together.
-            const char* q = p;
-            while (q < end && *q != ' ' && *q != '\n')
-                q++;
+            // A token is a word followed by its spaces. Only ASCII spaces are break opportunities, so no-break spaces glue words together;
+            // East Asian text also breaks between its characters.
+            const char* q = ImGuiMd_TokenEnd(p, end);
             const char* r = q;
             while (r < end && *r == ' ')
                 r++;
-            const float word_w = (q > p) ? font->CalcTextSizeA(size, FLT_MAX, 0.0f, p, q).x : 0.0f;
-            const float space_w = (float)(r - q) * space_advance;
+            float word_w = (q > p) ? font->CalcTextSizeA(size, FLT_MAX, 0.0f, p, q).x : 0.0f;
+            float space_w = (float)(r - q) * space_advance;
 
             bool at_start = (x <= left);
             if (at_start && q == p && !f.KeepSpaces)
@@ -1186,10 +1229,27 @@ static float ImGuiMd_Flow(ImGuiMdFlow& f, int run_start, int run_count)
                 p = r;
                 continue;
             }
-            if (!at_start && x + word_w > right)
+            // A sign that cannot start a row stays after the previous run (bold, link...), even if it goes slightly past the edge
+            unsigned int first = 0;
+            if (q > p)
+                ImTextCharFromUtf8(&first, p, q);
+            if (!at_start && x + word_w > right && !ImGuiMd_NoLineStart(first))
             {
                 new_row(line_h, run_n);
                 at_start = true;
+            }
+            // The next tokens without a space between them are drawn together as long as they fit, for an even spacing
+            while (q > p && q == r && q < end && *q != '\n')
+            {
+                const char* next = ImGuiMd_TokenEnd(q, end);
+                const float next_w = font->CalcTextSizeA(size, FLT_MAX, 0.0f, q, next).x;
+                if (x + word_w + next_w > right)
+                    break;
+                word_w += next_w;
+                q = r = next;
+                while (r < end && *r == ' ')
+                    r++;
+                space_w = (float)(r - q) * space_advance;
             }
 
             // Pieces: normally the whole word, several if it is wider than the row
@@ -1215,6 +1275,8 @@ static float ImGuiMd_Flow(ImGuiMdFlow& f, int run_start, int run_count)
                         ImGuiMd_Rect(f.DrawList, t, ImVec2(pos.x - f.Px, pos.y), ImVec2(pos.x + adv, pos.y + size), config.Colors.CodeBg, 2.0f * f.Px);
                     const int vtx_begin = f.DrawList->VtxBuffer.Size;
                     ImGuiMd_DrawText(f.DrawList, t, font, size, pos, col, s, e);
+                    if (config.TextCallback)
+                        config.TextCallback(s, (e == q) ? r : e, font, size * t.Zoom, t.P(pos), f.DrawList->_CmdHeader.ClipRect, config.UserData);
                     if (faux_bold)
                         ImGuiMd_DrawText(f.DrawList, t, font, size, ImVec2(pos.x + size * 0.0375f, pos.y), col, s, e);
                     if (faux_italic)
@@ -1578,6 +1640,8 @@ static void ImGuiMd_DrawLeaf(ImGuiMdFrame& fr, int n, const ImGuiMdState* state)
         const char* text = doc->Pool.Data + leaf.MarkerOffset;
         const ImVec2 sz = font->CalcTextSizeA(size, FLT_MAX, 0.0f, text);
         ImGuiMd_DrawText(fr.DrawList, t, font, size, ImVec2(marker.x - sz.x - fr.Base * 0.35f, marker.y), fr.TextColor, text, NULL);
+        if (fr.Config->TextCallback)
+            fr.Config->TextCallback(text, text + strlen(text), font, size * t.Zoom, t.P(ImVec2(marker.x - sz.x - fr.Base * 0.35f, marker.y)), fr.DrawList->_CmdHeader.ClipRect, fr.Config->UserData);
     }
     ImGuiMd_Leaf(fr, leaf, true, ImVec2(fr.Origin.x, top));
 }

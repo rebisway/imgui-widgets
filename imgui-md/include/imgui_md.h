@@ -82,6 +82,9 @@ struct ImGuiMdConfig
     // at 'pos' (screen space), with the available width. Returns the height used, or a negative value to get the default code block.
     // It runs for every visible block at every frame: cache the layout on your side.
     float           (*CodeBlockCallback)(const char* language, const char* text, int text_length, float width, bool draw, ImVec2 pos, void* user_data);
+    // Told of each piece of text as it is drawn, with the spaces that follow it: font, size and top left corner in screen space (for a search,
+    // a text layer over a picture...). 'clip' is the clip rectangle of the draw list.
+    void            (*TextCallback)(const char* text, const char* text_end, ImFont* font, float size, ImVec2 pos, const ImVec4& clip, void* user_data);
     void*           UserData;
 
     ImGuiMdConfig()
@@ -95,6 +98,7 @@ struct ImGuiMdConfig
         LinkCallback = NULL;
         ImageCallback = NULL;
         CodeBlockCallback = NULL;
+        TextCallback = NULL;
         UserData = NULL;
     }
 };

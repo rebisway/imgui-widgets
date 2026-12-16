@@ -12,9 +12,11 @@ Editor hooks (source lines, 1-based): `ImGuiMdState::HighlightLine`, `ScrollToLi
 
 Also working: table column alignment, baseline alignment of mixed fonts, faked bold / italic when a font is missing,
 tooltips (link title or URL, image title or alt text; `ImGuiMdConfig::ShowTooltips`), images loaded through
-`ImageCallback` (the demo loads PNG/JPEG next to the Markdown file with stb_image), links underlined across spaces.
+`ImageCallback` (the demo loads PNG/JPEG next to the Markdown file with stb_image), links underlined across spaces,
+line breaks between Chinese and Japanese characters (no closing sign at the start of a row, no opening bracket at its end).
 
 Diagrams: `ImGuiMdConfig::CodeBlockCallback` lets the host render fenced code blocks that have a language.
+`ImGuiMdConfig::TextCallback` gives each piece of text as it is drawn, with its font, size and position (text layer of a PDF, search...).
 `imgui_md_diagram.h` is a small separate module, written from scratch, that draws a subset of Mermaid
 (flowcharts `graph` / `flowchart` TD, LR, BT, RL; sequence diagrams) with the ImGui draw list. Hook it with
 `ImGuiMdDiagrams::CodeBlock(cache, language, text, ...)` as the demo does. A block it cannot parse falls back to the normal code block.
