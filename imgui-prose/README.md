@@ -8,12 +8,12 @@ Working: word wrap (optional, horizontal scroll otherwise), line numbers, paragr
 current paragraph highlight (background and/or text color), UTF-8, caret, selection (keys, mouse drag, double click = word,
 triple click = paragraph), clipboard, undo / redo with grouping, read-only mode, markers of the no-break spaces (U+00A0, U+202F) and, with `ShowInvisible`, of every invisible typographic character (thin, wide and zero-width spaces, soft hyphen, direction marks), one colour per kind,
 decorations given by the host (`ImGuiProseSpan`: backgrounds, wavy underlines, underlines, text colors),
-`TypedCallback` after typed characters (typography), scroll synchronisation between two editors by paragraph.
+`TypedCallback` after typed characters (typography), marks in the margin (`SetGutterMarks`, `GetGutterClick`), `GetPositionFromScreen` (context menu, tooltips), scroll synchronisation between two editors by paragraph, and facing paragraphs: `SetParagraphSpacers` and `GetParagraphGeometry` let the host add empty space above paragraphs so that matching paragraphs of two editors start at the same height.
 A 600 KB text (6000 lines) loads and scrolls without trouble.
 
 East Asian text: line breaking with the *kinsoku* rules (some signs never start or end a line) and the position of the caret given to the input method of the system (`ImGuiPlatformImeData`); the host chooses a font which has the glyphs. The measuring, breaking and drawing of a row go through a replaceable `ImGuiProseShaper` (`ImGuiProse::GetDefaultShaper` is the built-in one).
 
-Not done yet: composition (preedit) text drawn inside the editor, bidirectional text, rectangular selection, find / replace (the host does it with
+Not done yet: composition (preedit) text drawn inside the editor, bidirectional text (a host can bring it through its own `ImGuiProseShaper`), rectangular selection, find / replace (the host does it with
 `Replace` and `SetSpans`), drag and drop of text, spans following the edits (the host sets them again when `GetVersion` changes).
 
 ## Use

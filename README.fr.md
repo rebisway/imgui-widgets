@@ -4,7 +4,7 @@ Des widgets pour [Dear ImGui](https://github.com/ocornut/imgui), en trois biblio
 
 - **imgui_widgets** : des widgets de saisie pour les formulaires : lignes libellé/champ, chaînes de toute longueur, nombres avec unité, propriétés qui peuvent rester à une valeur héritée, listes dont les lignes se déplacent ou se suppriment.
 - **imgui_md** ([imgui-md](imgui-md/README.md)) : un rendu Markdown basé sur md4c : titres, listes, tableaux, code, images flottantes à gauche ou à droite, diagrammes, et un canevas zoomable où les lignes se coupent aux mêmes mots quelle que soit l'échelle.
-- **imgui_prose** ([imgui-prose](imgui-prose/README.md)) : un éditeur de texte suivi : retour à la ligne aux mots, passages colorés (orthographe, grammaire, syntaxe), glisser-déposer, défilement synchronisé de deux éditeurs.
+- **imgui_prose** ([imgui-prose](imgui-prose/README.md)) : un éditeur de texte suivi : retour à la ligne aux mots, passages colorés (orthographe, grammaire, syntaxe), caractères invisibles rendus visibles, coupure des lignes en écriture d'Asie orientale, marques dans la marge, défilement synchronisé de deux éditeurs en regard paragraphe par paragraphe.
 
 English: [README.md](README.md) · API : [docs/api.fr.md](docs/api.fr.md)
 

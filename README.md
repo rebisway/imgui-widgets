@@ -4,7 +4,7 @@ Widgets for [Dear ImGui](https://github.com/ocornut/imgui), in three static libr
 
 - **imgui_widgets**: input widgets for forms: label/field rows, strings of any length, numbers with a unit, properties that may be left to an inherited value, lists whose rows can be moved or removed.
 - **imgui_md** ([imgui-md](imgui-md/README.md)): Markdown renderer built on md4c: headings, lists, tables, code, images floating left or right, diagrams, and a zoomable canvas whose lines wrap at the same words at any scale.
-- **imgui_prose** ([imgui-prose](imgui-prose/README.md)): editor for prose: word wrapping, coloured spans (spelling, grammar, syntax), drag and drop, scroll synchronisation of two editors.
+- **imgui_prose** ([imgui-prose](imgui-prose/README.md)): editor for prose: word wrapping, coloured spans (spelling, grammar, syntax), invisible characters shown, East Asian line breaking, margin marks, scroll synchronisation of two editors facing paragraph by paragraph.
 
 Français : [README.fr.md](README.fr.md) · API: [docs/api.md](docs/api.md)
 
